@@ -4,5 +4,8 @@
   "engines": {
     "node": "24.24.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.29.0",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
 }
