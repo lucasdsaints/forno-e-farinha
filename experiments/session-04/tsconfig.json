@@ -1,0 +1,4 @@
+{
+  "extends": "../session-02/tsconfig.json",
+  "files": ["recipe-presets.ts"]
+}
