@@ -1,0 +1,9 @@
+{
+  "extends": "../session-02/tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "target": "ESNext",
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.ts"]
+}
