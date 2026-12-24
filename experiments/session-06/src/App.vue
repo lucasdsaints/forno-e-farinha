@@ -1,8 +1,9 @@
 <script lang="ts">
-import { defineComponent, reactive, ref, toRef } from 'vue'
+import { computed, defineComponent, reactive, ref, watch, watchEffect } from 'vue'
 
 export default defineComponent({
   setup() {
+    // qtd
     const doughQtd = ref(1)
     function incrementQtd() {
       doughQtd.value++
@@ -13,21 +14,49 @@ export default defineComponent({
       }
     }
     
+    // ingredients
     const defaultIngredientsConfig = {
       hydration: 70,
       weight: 255,
       salt: 2.5
     }
     const ingredients = reactive({ ...defaultIngredientsConfig })
-
     function resetForm() {
       doughQtd.value = 1
       Object.assign(ingredients, defaultIngredientsConfig)
     }
 
+    // derived values
+    const totalDoughWeight = computed(() => {
+      return doughQtd.value * ingredients.weight
+    })
+    const totalFlourWeight = computed(() => {
+      return totalDoughWeight.value / (1 + (ingredients.hydration + ingredients.salt) / 100)
+    })
+    const totalWaterWeight = computed(() => {
+      return totalFlourWeight.value * (ingredients.hydration / 100)
+    })
+    const totalSaltWeight = computed(() => {
+      return totalFlourWeight.value * (ingredients.salt / 100)
+    })
+
+    // persisting
+    watch([doughQtd, ingredients], ([qtdNewValue, ingredientsNewValue]) => {
+      localStorage.setItem('pizza-calculator-settings', JSON.stringify({ doughQtd: qtdNewValue, ingredients: ingredientsNewValue }))
+    })
+
+    watchEffect((...rest) => {
+      console.log(rest)
+      console.log(totalDoughWeight.value)
+    })
+
     return {
       doughQtd,
       ingredients,
+      totalDoughWeight,
+      totalFlourWeight,
+      totalWaterWeight,
+      totalSaltWeight,
       incrementQtd,
       decrementQtd,
       resetForm
@@ -57,17 +86,17 @@ export default defineComponent({
       
       <div>
         <label for="doughWeight">Peso por massa(g)</label>
-        <input v-model.number="ingredients.weight" type="number" name="doughWeight" id="doughWeight" min="0">
+        <input v-model.number="ingredients.weight" type="number" step="any" name="doughWeight" id="doughWeight" min="0">
       </div>
       
       <div>
         <label for="hydrationRatio">Hidratação(%)</label>
-        <input v-model.number="ingredients.hydration" type="number" name="hydrationRatio" id="hydrationRatio" min="0">
+        <input v-model.number="ingredients.hydration" type="number" step="any" name="hydrationRatio" id="hydrationRatio" min="0">
       </div>
       
       <div>
         <label for="saltRatio">Sal(%)</label>
-        <input v-model.number="ingredients.salt" type="number" name="saltRatio" id="saltRatio" min="0">
+        <input v-model.number="ingredients.salt" type="number" step="any" name="saltRatio" id="saltRatio" min="0">
       </div>
     </form>
 
@@ -77,6 +106,11 @@ export default defineComponent({
         <li>{{ doughQtd }} massas de {{ ingredients.weight }}g</li>
         <li>Hidratação: {{ ingredients.hydration }}%</li>
         <li>Sal: {{ ingredients.salt }}%</li>
+        <hr>
+        <li>Peso total da massa final: {{ totalDoughWeight.toFixed(2) }}g</li>
+        <li>Farinha: {{ totalFlourWeight.toFixed(2) }}g</li>
+        <li>Água: {{ totalWaterWeight.toFixed(2) }}g</li>
+        <li>Sal: {{ totalSaltWeight.toFixed(2) }}g</li>
       </ul>
     </div>
 
