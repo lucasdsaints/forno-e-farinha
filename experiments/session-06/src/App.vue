@@ -1,5 +1,5 @@
 <script lang="ts">
-import { computed, defineComponent, reactive, ref, watch, watchEffect } from 'vue'
+import { computed, defineComponent, reactive, ref, watch } from 'vue'
 
 export default defineComponent({
   setup() {
@@ -43,11 +43,6 @@ export default defineComponent({
     // persisting
     watch([doughQtd, ingredients], ([qtdNewValue, ingredientsNewValue]) => {
       localStorage.setItem('pizza-calculator-settings', JSON.stringify({ doughQtd: qtdNewValue, ingredients: ingredientsNewValue }))
-    })
-
-    watchEffect((...rest) => {
-      console.log(rest)
-      console.log(totalDoughWeight.value)
     })
 
     return {
