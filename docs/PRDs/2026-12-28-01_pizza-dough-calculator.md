@@ -43,9 +43,13 @@ The application must prioritize usability on mobile devices.
 | Dough ball quantity | 1 | 20 | 1 |
 | Individual dough ball weight (g) | 100 | 400 | 270 |
 
-Both parameters must be integers.
+**BR-001** — Both parameters must be integers. The table defines the inclusive limits and defaults for each parameter.
+
+**BR-002** — The application must identify invalid fields and disable calculation while any input is invalid, including empty fields.
 
 ### Standard recipe
+
+**BR-003** — The standard recipe uses the following fixed parameters.
 
 | Parameter | Value |
 |---|---|
@@ -60,7 +64,7 @@ Ingredient percentages are relative to the flour weight. All recipe parameters a
 
 ### Loss compensation
 
-A fixed compensation of 2% must be added to the target dough weight before calculating ingredient quantities.
+**BR-004** — A fixed compensation of 2% must be added to the target dough weight before calculating ingredient quantities.
 
 The compensation represents estimated dough losses during manual preparation and does not guarantee the exact final usable weight.
 
@@ -79,7 +83,7 @@ Consider the following variables:
 - Y: yeast percentage.
 - O: olive oil percentage.
 
-All percentage variables are represented as percentage points (e.g., 70% is represented as 70).
+**BR-005** — Use the following formulas to calculate the target and total dough weights and the ingredient quantities. All percentage variables are represented as percentage points (e.g., 70% is represented as 70).
 
 **Target dough weight:**
 
@@ -119,7 +123,9 @@ $$
 
 ### Rounding and presentation
 
-Rounding must only occur when presenting calculated values. Intermediate calculations must preserve their precision.
+**BR-006** — Intermediate calculations must preserve their precision. Use unrounded values in all subsequent calculations.
+
+**BR-007** — Round calculated values only for presentation, using the decimal places below.
 
 | Value | Decimal places |
 |---|---:|
@@ -133,7 +139,7 @@ Rounded ingredient quantities may not add up exactly to the displayed total doug
 
 ### Result information
 
-The calculation result must present:
+**BR-008** — The calculation result must present:
 
 - Quantity and individual weight of the dough balls used in the calculation.
 - Total dough weight, including loss compensation, as the primary weight information.
@@ -145,6 +151,8 @@ The calculation result must present:
 Individual ingredient percentages do not need to be displayed.
 
 ### Preparation guide
+
+**BR-009** — Present the following eight preparation steps in order, including their instructions and suggested durations.
 
 #### 1. Mixing
 
@@ -189,9 +197,31 @@ Individual ingredient percentages do not need to be displayed.
 - Rotate the pizza after 60–90 seconds.
 - Bake for approximately 2 minutes and 30 seconds to 3 minutes.
 
-All durations are guidelines. Dough development must take precedence over strict adherence to suggested timings.
+**BR-010** — All durations are guidelines. Dough development must take precedence over strict adherence to suggested timings.
 
-The total fermentation duration includes the entire period from initial mixing to baking, not exclusively the refrigeration period.
+**BR-011** — The total fermentation duration includes the entire period from initial mixing to baking, not exclusively the refrigeration period.
+
+### Calculation and result management
+
+**BR-012** — Calculation requires an explicit user request with valid inputs. A successful calculation displays the result and preparation guide for the submitted parameters and replaces any previous result.
+
+**BR-013** — The user can edit either or both parameters. The previous result remains visible and readable, even when an input is invalid. Indicate that the result is outdated whenever the form values differ from those used for the displayed calculation. Remove the indication when the values match again.
+
+**BR-014** — The user can cancel pending changes. Cancellation restores the parameters of the displayed calculation and clears the outdated-result indication without recalculating or modifying persisted values.
+
+### Persistence
+
+**BR-015** — Save only the quantity and individual weight from the last successful calculation for restoration in the same browser. Editing the form without a successful calculation leaves the saved parameters intact.
+
+**BR-016** — On opening the application, populate the form with the saved parameters if available, or the defaults otherwise. The user must select Calculate to access the result and preparation guide, including after reopening the application.
+
+### Mobile usability
+
+**BR-017** — Form controls, validation feedback, results and preparation instructions must remain readable and usable on mobile screens. At the minimum reference viewport of 320 × 568 CSS px, the user must be able to calculate a recipe, edit the parameters and consult the result and preparation guide without horizontal scrolling. Vertical scrolling is allowed for the guide. The application must not disable browser zoom. When users increase text size or zoom, vertical scrolling is permitted. All content and functionality must remain accessible without clipping or overlapping.
+
+**BR-018** — On mobile screens, main text must be at least 16 CSS px and ingredient quantities at least 20 CSS px. Interactive controls must have touch targets of at least 44 × 44 CSS px.
+
+**BR-019** — After a successful calculation, automatically bring the ingredients into view. At the reference viewport with default system text scaling and 100% browser zoom, flour, water, salt and yeast must be visible simultaneously, each with its name, quantity and unit, without further interaction, scrolling or zooming. All other result information remains required and may be viewed separately.
 
 ## User Flows
 
@@ -200,7 +230,7 @@ The total fermentation duration includes the entire period from initial mixing t
 1. The user opens the application.
 2. The form restores the last successfully calculated configuration, if available.
 3. Otherwise, the form uses the default values.
-4. No calculation result is displayed initially.
+4. The result and preparation guide remain hidden until the user selects Calculate and the calculation succeeds.
 
 ### Calculating a recipe
 
@@ -234,14 +264,12 @@ The total fermentation duration includes the entire period from initial mixing t
 
 ### Input validation
 
-- Only integer quantities from 1 to 20 are accepted.
-- Only integer individual weights from 100 to 400 grams are accepted.
-- Empty fields, fractional values, and values outside the permitted ranges prevent calculation.
-- Invalid inputs are clearly indicated to the user.
+- **AC-001** (BR-001) — Calculate is enabled for valid combinations of quantity and weight, including both endpoints of each range.
+- **AC-002** (BR-001, BR-002, BR-013) — An empty, fractional or out-of-range input is clearly identified and disables Calculate. Any previous result stays visible and readable.
 
 ### Calculation accuracy
 
-For a configuration of 2 dough balls weighing 270 g each, the following values must be presented:
+**AC-003** (BR-003, BR-004, BR-005, BR-006, BR-007, BR-008) — For a configuration of 2 dough balls weighing 270 g each, the following values must be presented:
 
 | Value | Expected result |
 |---|---:|
@@ -253,31 +281,27 @@ For a configuration of 2 dough balls weighing 270 g each, the following values m
 | Salt | 7.97 g |
 | Dry yeast | 1.12 g |
 
-The application must correctly apply the predefined ingredient percentages and loss compensation across all valid input combinations.
+- **AC-004** (BR-003, BR-004, BR-005, BR-006, BR-007) — Across all valid input combinations, displayed values match the formulas evaluated with the fixed recipe and loss compensation at full intermediate precision, rounded to the specified decimal places. The user cannot change the recipe parameters.
 
 ### Result management
 
-- No result is displayed before the first calculation.
-- Changing form values does not automatically perform a calculation.
-- A previously calculated result identifies the configuration used to produce it.
-- Pending changes are clearly indicated when the form values differ from the displayed calculation.
-- Restoring the calculated values manually removes the outdated-result indication.
-- Cancelling pending changes restores the previously calculated values.
-- Successfully calculating new values replaces the previous result.
+- **AC-005** (BR-008, BR-012) — After Calculate succeeds, the result identifies the submitted quantity and individual weight. It emphasizes the total dough weight including compensation and also shows the target weight, compensation percentage, ingredient quantities in grams and preparation instructions.
+- **AC-006** (BR-012, BR-013) — Editing either or both inputs leaves the previous result readable without triggering a calculation. The outdated-result indication appears when the values differ and disappears when the user manually restores the calculated values.
+- **AC-007** (BR-013, BR-014) — Cancelling pending changes restores the displayed calculation's parameters and clears the outdated-result indication. The calculation is not repeated and the saved parameters remain unchanged.
+- **AC-008** (BR-012, BR-013, BR-015) — Successfully calculating with new parameters replaces the previous result, clears the outdated-result indication and saves the new parameters.
 
 ### Persistence
 
-- The last successfully calculated configuration is restored on subsequent access using the same browser.
-- Editing form values without performing a successful calculation does not change the persisted configuration.
-- Default values are used when no previous configuration is available.
+- **AC-009** (BR-001, BR-016) — On first access without saved parameters, the form shows the defaults. The result and guide appear only after a successful calculation.
+- **AC-010** (BR-015, BR-016) — Reopening the application in the same browser restores only the last successfully calculated quantity and weight, even if the user subsequently edited the form without another successful calculation. The result and guide remain unavailable until the user selects Calculate again and the calculation succeeds.
 
 ### Preparation guide
 
-- The result includes all eight preparation steps in the correct order.
-- Preparation durations are presented as guidelines rather than mandatory timings.
-- The guide correctly distinguishes total fermentation duration from cold fermentation duration.
+- **AC-011** (BR-008, BR-009) — The result includes all eight steps in the specified order, with the instructions and suggested durations for each applicable step.
+- **AC-012** (BR-003, BR-010, BR-011) — The guide presents durations as guidelines, gives dough development priority and distinguishes the 24–26 hours from initial mixing to baking from the time spent in refrigeration.
 
 ### Mobile usability
 
-- The user can complete the calculation and consult the results and preparation guide on a mobile device.
-- Form controls, validation feedback, results, and preparation instructions remain readable and usable on mobile screens.
+- **AC-013** (BR-013, BR-017) — Form controls, validation feedback, results and preparation instructions remain readable and usable on mobile screens. At 320 × 568 CSS px, the user can calculate, consult all result information, scroll vertically through the guide and edit the parameters without horizontal scrolling. The user can increase browser zoom. With increased text size or zoom, the user can reach all content and operate all controls, using vertical scrolling if needed, without clipping or overlapping.
+- **AC-014** (BR-018) — On mobile screens, measured text sizes are at least 16 CSS px for main text and 20 CSS px for ingredient quantities. Each interactive control has a touch area of at least 44 × 44 CSS px.
+- **AC-015** (BR-008, BR-019) — At 320 × 568 CSS px with default system text scaling and 100% browser zoom, immediately after a successful calculation, the visible area contains all four ingredient names (flour, water, salt and yeast), their quantities and units at the same time, without further interaction, scrolling or zooming.
