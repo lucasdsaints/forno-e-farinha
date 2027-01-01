@@ -7,9 +7,12 @@ This is a personal study project and it has been built incrementally along the s
 
 ## Tech Stack
 
-- Vue.js in version 3.x
-- TypeScript
-- pnpm as package manager
+- Vue 3 — Frontend framework.
+- TypeScript — Application development.
+- Vite — Development server and build tool.
+- Tailwind CSS — Styling.
+- Vitest — Unit and component testing.
+- pnpm — Package manager.
 
 ## Development Conventions
 
