@@ -1,5 +1,9 @@
 # Project Documentation
 
+## Language
+
+All technical documentation, including implementation plans and architectural decisions, must be written in English. This requirement also applies to PRDs.
+
 ## Documentation Structure
 
 Docs folder structure follows:
